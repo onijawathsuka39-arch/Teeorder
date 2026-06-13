@@ -1,0 +1,596 @@
+<!DOCTYPE html>
+<html lang="si">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+  <title>T-Shirt Order Management System | Orders</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: system-ui, 'Segoe UI', 'Helvetica Neue', 'Noto Sans', sans-serif;
+    }
+    body {
+      background: #f0f4f8;
+      padding: 2rem 1.5rem;
+      color: #1e293b;
+    }
+    .container {
+      max-width: 1400px;
+      margin: 0 auto;
+    }
+    /* Header */
+    .header {
+      margin-bottom: 2rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 1.5rem;
+      border-bottom: 1px solid #e2e8f0;
+      padding-bottom: 1.5rem;
+    }
+    .header-text h1 {
+      font-size: 2rem;
+      background: linear-gradient(135deg, #0f172a, #1e3a8a);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      letter-spacing: -0.3px;
+    }
+    .header-text p {
+      color: #334155;
+      margin-top: 0.5rem;
+    }
+    /* Card style */
+    .card {
+      background: white;
+      border-radius: 24px;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.05), 0 2px 4px rgba(0,0,0,0.02);
+      padding: 1.5rem;
+      margin-bottom: 2rem;
+      transition: all 0.2s;
+      border: 1px solid #e2e8f0;
+    }
+    .card-title {
+      font-size: 1.5rem;
+      font-weight: 600;
+      margin-bottom: 1.25rem;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      border-left: 5px solid #3b82f6;
+      padding-left: 1rem;
+      color: #0f172a;
+    }
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 1.2rem;
+      margin-bottom: 1.5rem;
+    }
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+    label {
+      font-weight: 600;
+      font-size: 0.85rem;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: #475569;
+    }
+    input, select {
+      padding: 0.75rem 1rem;
+      border-radius: 16px;
+      border: 1.5px solid #e2e8f0;
+      background: #fefefe;
+      font-size: 0.95rem;
+      transition: 0.2s;
+      outline: none;
+    }
+    input:focus, select:focus {
+      border-color: #3b82f6;
+      box-shadow: 0 0 0 3px rgba(59,130,246,0.2);
+    }
+    button, .nav-btn {
+      background: #1e293b;
+      color: white;
+      border: none;
+      padding: 0.7rem 1.5rem;
+      border-radius: 40px;
+      font-weight: 600;
+      font-size: 0.9rem;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      box-shadow: 0 1px 2px rgba(0,0,0,0.05);
+      transition: 0.2s;
+    }
+    .nav-btn {
+      background: #3b82f6;
+    }
+    .nav-btn:hover {
+      background: #2563eb;
+      transform: translateY(-1px);
+    }
+    button.primary {
+      background: #3b82f6;
+    }
+    button.primary:hover {
+      background: #2563eb;
+      transform: translateY(-1px);
+    }
+    button.success {
+      background: #10b981;
+    }
+    button.success:hover {
+      background: #059669;
+    }
+    button.warning {
+      background: #f59e0b;
+    }
+    button.warning:hover {
+      background: #d97706;
+    }
+    button.danger {
+      background: #ef4444;
+    }
+    button.danger:hover {
+      background: #dc2626;
+    }
+    button:hover {
+      transform: translateY(-1px);
+      filter: brightness(0.96);
+    }
+    /* Tables */
+    .table-wrapper {
+      overflow-x: auto;
+      border-radius: 20px;
+      margin-top: 1rem;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      background: white;
+      border-radius: 20px;
+    }
+    th, td {
+      text-align: left;
+      padding: 1rem 0.8rem;
+      border-bottom: 1px solid #eef2ff;
+    }
+    th {
+      background-color: #f8fafc;
+      font-weight: 700;
+      color: #1e293b;
+      font-size: 0.85rem;
+    }
+    tr:hover td {
+      background-color: #faf5ff;
+    }
+    .badge {
+      display: inline-block;
+      padding: 0.2rem 0.8rem;
+      border-radius: 100px;
+      font-size: 0.7rem;
+      font-weight: 600;
+      text-align: center;
+    }
+    .badge-pending {
+      background: #ffedd5;
+      color: #b45309;
+    }
+    .badge-process {
+      background: #dbeafe;
+      color: #1e40af;
+    }
+    .badge-complete {
+      background: #d1fae5;
+      color: #065f46;
+    }
+    .badge-paid {
+      background: #cffafe;
+      color: #0e7490;
+    }
+    .flex-btns {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    hr {
+      margin: 1rem 0;
+      border: none;
+      border-top: 1px solid #e2e8f0;
+    }
+    .info-text {
+      color: #475569;
+      font-size: 0.8rem;
+      margin-top: 0.25rem;
+    }
+    .two-columns {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.8rem;
+    }
+    @media (max-width: 780px) {
+      body { padding: 1rem; }
+      .two-columns { grid-template-columns: 1fr; gap: 1.5rem; }
+      .header { flex-direction: column; align-items: flex-start; }
+    }
+    .summary-box {
+      background: #f1f5f9;
+      padding: 0.75rem 1rem;
+      border-radius: 20px;
+      display: inline-block;
+      margin-bottom: 0.5rem;
+    }
+  </style>
+</head>
+<body>
+<div class="container">
+  <div class="header">
+    <div class="header-text">
+      <h1>👕 T-Shirt Order Management</h1>
+      <p>මෙහෙයුම් පද්ධතිය | Customer + Order + Processing + Payment</p>
+    </div>
+    <div>
+      <a href="stats.html" class="nav-btn">📊 සංඛ්‍යාන සහ සාරාංශය (View Stats) &rarr;</a>
+      <button class="danger" style="margin-left: 8px;" onclick="clearAllData()">🗑️ දත්ත මකන්න (Clear All)</button>
+    </div>
+  </div>
+
+  <!-- Main 2 columns: Form (Left) & Live Info (Right) -->
+  <div class="two-columns">
+    <!-- LEFT SIDE: ADD / REGISTER CUSTOMER & ORDER -->
+    <div class="card">
+      <div class="card-title" id="formTitle">📋 නව ඇණවුම / පාරිභෝගිකයා</div>
+      <form id="orderForm" onsubmit="addOrder(event)">
+        <div class="form-grid">
+          <div class="form-group">
+            <label>🆔 Customer ID (Auto)</label>
+            <input type="text" id="autoCustomerId" readonly style="background:#f1f5f9; font-weight:500;">
+          </div>
+          <div class="form-group">
+            <label>👤 නම (Name)</label>
+            <input type="text" id="custName" placeholder="උදා: කමල් සිල්වා" required>
+          </div>
+          <div class="form-group">
+            <label>📞 දුරකථන අංකය</label>
+            <input type="text" id="custPhone" placeholder="0771234567">
+          </div>
+          <div class="form-group">
+            <label>📏 T-Shirt Size</label>
+            <select id="tshirtSize">
+              <option value="S">S - Small</option>
+              <option value="M" selected>M - Medium</option>
+              <option value="L">L - Large</option>
+              <option value="XL">XL - Extra Large</option>
+              <option value="XXL">XXL - Double XL</option>
+              <option value="XXXL">XXXL - 3XL</option>
+              <option value="4XL">4XL</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>🔢 ප්‍රමාණය (Qty)</label>
+            <input type="number" id="orderQty" min="1" value="1" required>
+          </div>
+        </div>
+        <div style="display: flex; gap: 12px; justify-content: flex-end; margin-top: 8px;">
+          <button type="button" id="cancelEditBtn" class="secondary" style="display:none;" onclick="cancelEdit()">❌ අවලංගු කරන්න</button>
+          <button type="submit" id="submitBtn" class="primary">➕ ඇණවුම එකතු කරන්න</button>
+        </div>
+        <div class="info-text">✨ ස්වයංක්‍රීයව Customer ID එකක් සාදනු ඇත. පාරිභෝගිකයා ටැබලයට එකතු වේ. එක් එක් ඇණවුම "Processing" තත්වයෙන් ආරම්භ වේ.</div>
+      </form>
+    </div>
+
+    <!-- RIGHT SIDE: Quick Info/Steps -->
+    <div class="card">
+      <div class="card-title">📊 වත්මන් තොරතුරු පියවර</div>
+      <div class="summary-box" id="statsSummary">සංඛ්‍යාන පූරණය වෙමින්...</div>
+      <div style="margin-top: 10px;">
+        <span class="badge badge-process">⚙️ Processing</span> 
+        <span class="badge badge-complete">✅ Completed (Processing Done)</span>
+        <span class="badge badge-paid">💰 Payment Completed</span>
+      </div>
+      <hr>
+      <div><strong>💡 ක්‍රියා පටිපාටිය:</strong> ඇණවුම එකතු → තත්වය "Processing" → "Complete Order" බොත්තමෙන් T-shirt processing සම්පූර්ණ කරන්න → ඉන්පසු "Mark Payment" මගින් ගෙවීම සම්පූර්ණ කරන්න.</div>
+    </div>
+  </div>
+
+  <!-- SECTIONS: Processing Orders & Completed Orders -->
+  <div class="card">
+    <div class="card-title">⚙️ සැකසීමේ පවතින ඇණවුම් (Processing T-Shirts)</div>
+    <div class="table-wrapper">
+      <table id="processingOrdersTable">
+        <thead>
+          <tr><th>Customer ID</th><th>නම</th><th>දුරකථනය</th><th>Size</th><th>Qty</th><th>T-Shirt Status</th><th>ගෙවීම් තත්වය</th><th>ක්‍රියා</th></tr>
+        </thead>
+        <tbody id="processingTbody">
+          <tr><td colspan="8" style="text-align:center;">පූරණය වෙමින්...</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">✅ සම්පූර්ණ කළ ඇණවුම් (Processing Completed)</div>
+    <div class="table-wrapper">
+      <table id="completedOrdersTable">
+        <thead>
+          <tr><th>Customer ID</th><th>නම</th><th>දුරකථනය</th><th>Size</th><th>Qty</th><th>T-Shirt Status</th><th>ගෙවීම් තත්වය</th><th>ක්‍රියා</th></tr>
+        </thead>
+        <tbody id="completedTbody">
+          <tr><td colspan="8" style="text-align:center;">දත්ත නැත</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="info-text">
+      🔹 "Complete Order" බොත්තමෙන් T-shirt processing අවසන් වේ (Processing -> Completed).<br>
+      🔸 "Mark Payment" බොත්තම (Completed තත්වයෙන් පමණක්) ගෙවීම සම්පූර්ණ කරයි.
+    </div>
+  </div>
+</div>
+
+<script>
+  let orders = [];
+  let nextCustomerIdSeed = 1001;
+
+  window.onload = function() {
+    const storedOrders = localStorage.getItem('tshirt_orders');
+    const storedNextId = localStorage.getItem('tshirt_next_id');
+
+    if (storedOrders) {
+      orders = JSON.parse(storedOrders);
+    }
+    if (storedNextId) {
+      nextCustomerIdSeed = parseInt(storedNextId, 10);
+    } else if (orders.length > 0) {
+      const maxId = Math.max(...orders.map(o => parseInt(o.customerId.replace('CUST', ''), 10)));
+      nextCustomerIdSeed = maxId + 1;
+    }
+
+    updateAutoCustomerIdPreview();
+    renderAllTables();
+  };
+
+  function generateCustomerIdPreview() {
+    return 'CUST' + nextCustomerIdSeed;
+  }
+
+  function updateAutoCustomerIdPreview() {
+    document.getElementById('autoCustomerId').value = generateCustomerIdPreview();
+  }
+
+  function saveState() {
+    localStorage.setItem('tshirt_orders', JSON.stringify(orders));
+    localStorage.setItem('tshirt_next_id', nextCustomerIdSeed.toString());
+  }
+
+  let editingOrderId = null;
+
+  function addOrder(event) {
+    event.preventDefault();
+
+    const name = document.getElementById('custName').value.trim();
+    const phone = document.getElementById('custPhone').value.trim();
+    const size = document.getElementById('tshirtSize').value;
+    const qty = parseInt(document.getElementById('orderQty').value, 10);
+
+    if (!name) {
+      alert('කරුණාකර නම ඇතුලත් කරන්න');
+      return;
+    }
+    if (isNaN(qty) || qty < 1) {
+      alert('ප්‍රමාණය අවම වශයෙන් 1 විය යුතුය');
+      return;
+    }
+
+    if (editingOrderId !== null) {
+      const order = orders.find(o => o.id == editingOrderId);
+      if (order) {
+        order.name = name;
+        order.phone = phone;
+        order.size = size;
+        order.quantity = qty;
+        
+        saveState();
+        cancelEdit();
+        renderAllTables();
+      }
+    } else {
+      const newCustomerId = 'CUST' + nextCustomerIdSeed;
+      const newOrder = {
+        id: Date.now() + Math.random() * 1000,
+        customerId: newCustomerId,
+        name: name,
+        phone: phone,
+        size: size,
+        quantity: qty,
+        shirtStatus: 'processing',
+        paymentStatus: 'pending'
+      };
+
+      orders.push(newOrder);
+      nextCustomerIdSeed++;
+
+      document.getElementById('custName').value = '';
+      document.getElementById('custPhone').value = '';
+      document.getElementById('orderQty').value = '1';
+      document.getElementById('tshirtSize').value = 'M';
+
+      saveState();
+      updateAutoCustomerIdPreview();
+      renderAllTables();
+    }
+  }
+
+  function editOrder(orderId) {
+    const order = orders.find(o => o.id == orderId);
+    if (!order) return;
+
+    editingOrderId = orderId;
+
+    document.getElementById('autoCustomerId').value = order.customerId;
+    document.getElementById('custName').value = order.name;
+    document.getElementById('custPhone').value = order.phone;
+    document.getElementById('tshirtSize').value = order.size;
+    document.getElementById('orderQty').value = order.quantity;
+
+    document.getElementById('formTitle').innerText = '✏️ ඇණවුම සංස්කරණය (Editing)';
+    document.getElementById('submitBtn').innerText = '💾 යාවත්කාලීන කරන්න';
+    document.getElementById('cancelEditBtn').style.display = 'inline-flex';
+
+    document.getElementById('orderForm').scrollIntoView({ behavior: 'smooth' });
+  }
+
+  function cancelEdit() {
+    editingOrderId = null;
+
+    document.getElementById('custName').value = '';
+    document.getElementById('custPhone').value = '';
+    document.getElementById('orderQty').value = '1';
+    document.getElementById('tshirtSize').value = 'M';
+
+    document.getElementById('formTitle').innerText = '📋 නව ඇණවුම / පාරිභෝගිකයා';
+    document.getElementById('submitBtn').innerText = '➕ ඇණවුම එකතු කරන්න';
+    document.getElementById('cancelEditBtn').style.display = 'none';
+
+    updateAutoCustomerIdPreview();
+  }
+
+  function completeOrderProcessing(orderId) {
+    const order = orders.find(o => o.id == orderId);
+    if (order) {
+      order.shirtStatus = 'completed';
+      saveState();
+      renderAllTables();
+    }
+  }
+
+  function markPaymentComplete(orderId) {
+    const order = orders.find(o => o.id == orderId);
+    if (order) {
+      order.paymentStatus = 'paid';
+      saveState();
+      renderAllTables();
+    }
+  }
+
+  function cancelOrder(orderId) {
+    if (confirm('මෙම ඇණවුම සම්පූර්ණයෙන්ම ඉවත් කරන්නද?')) {
+      orders = orders.filter(o => o.id != orderId);
+      saveState();
+      renderAllTables();
+    }
+  }
+
+  function renderProcessingTable() {
+    const tbody = document.getElementById('processingTbody');
+    const processingOrders = orders.filter(o => o.shirtStatus === 'processing');
+    
+    if (processingOrders.length === 0) {
+      tbody.innerHTML = '<tr><td colspan="8" style="text-align:center;">සැකසීමේ ඇණවුම් නැත</td></tr>';
+      return;
+    }
+
+    tbody.innerHTML = processingOrders.map(order => `
+      <tr>
+        <td><strong>${escapeHtml(order.customerId)}</strong></td>
+        <td>${escapeHtml(order.name)}</td>
+        <td>${escapeHtml(order.phone)}</td>
+        <td><strong>${escapeHtml(order.size)}</strong></td>
+        <td>${order.quantity}</td>
+        <td><span class="badge badge-process">⚙️ Processing</span></td>
+        <td><span class="badge badge-pending">⏳ Pending</span></td>
+        <td class="flex-btns">
+          <button class="success" onclick="completeOrderProcessing(${order.id})">✅ Complete Order</button>
+          <button onclick="editOrder(${order.id})">✏️ සංස්කරණය</button>
+          <button class="danger" onclick="cancelOrder(${order.id})">🗑️ ඉවත්</button>
+        </td>
+      </tr>
+    `).join('');
+  }
+
+  function renderCompletedAndPaidTable() {
+    const tbody = document.getElementById('completedTbody');
+    const completedOrders = orders.filter(o => o.shirtStatus === 'completed');
+
+    if (completedOrders.length === 0) {
+      tbody.innerHTML = '<tr><td colspan="8" style="text-align:center;">සම්පූර්ණ කළ ඇණවුම් නැත</td></tr>';
+      return;
+    }
+
+    tbody.innerHTML = completedOrders.map(order => {
+      const paymentBadge = order.paymentStatus === 'paid' 
+        ? '<span class="badge badge-paid">💰 Paid</span>' 
+        : '<span class="badge badge-pending">💵 Pending</span>';
+      
+      const paymentAction = order.paymentStatus !== 'paid'
+        ? `<button class="warning" onclick="markPaymentComplete(${order.id})">💰 Mark Payment</button>`
+        : `<button disabled style="background:#94a3b8; cursor:not-allowed;">✔️ ගෙවා අවසන්</button>`;
+
+      return `
+        <tr>
+          <td><strong>${escapeHtml(order.customerId)}</strong></td>
+          <td>${escapeHtml(order.name)}</td>
+          <td>${escapeHtml(order.phone)}</td>
+          <td><strong>${escapeHtml(order.size)}</strong></td>
+          <td>${order.quantity}</td>
+          <td><span class="badge badge-complete">✅ Completed</span></td>
+          <td>${paymentBadge}</td>
+          <td class="flex-btns">
+            ${paymentAction}
+            <button onclick="editOrder(${order.id})">✏️ සංස්කරණය</button>
+            <button class="danger" onclick="cancelOrder(${order.id})">🗑️ ඉවත්</button>
+          </td>
+        </tr>
+      `;
+    }).join('');
+  }
+
+  function renderStats() {
+    const totalOrders = orders.length;
+    const processingCount = orders.filter(o => o.shirtStatus === 'processing').length;
+    const completedCount = orders.filter(o => o.shirtStatus === 'completed').length;
+    const paidOrdersCount = orders.filter(o => o.paymentStatus === 'paid').length;
+    const totalQuantity = orders.reduce((sum, o) => sum + o.quantity, 0);
+
+    document.getElementById('statsSummary').innerHTML = `📦 මුළු ඇණවුම්: ${totalOrders} | ⚙️ Processing: ${processingCount} | ✅ Completed: ${completedCount} | 💰 Paid: ${paidOrdersCount} | 👕 මුළු Qty: ${totalQuantity}`;
+  }
+
+  function renderAllTables() {
+    renderProcessingTable();
+    renderCompletedAndPaidTable();
+    renderStats();
+  }
+
+  function escapeHtml(str) {
+    if (!str) return '';
+    return str.replace(/[&<>]/g, function(m) {
+      if (m === '&') return '&amp;';
+      if (m === '<') return '&lt;';
+      if (m === '>') return '&gt;';
+      return m;
+    });
+  }
+  function clearAllData() {
+    if (confirm('දැනට පවතින සියලුම ඇණවුම් සහ දත්ත පද්ධතියෙන් ඉවත් කිරීමට ඔබට විශ්වාසද?')) {
+      localStorage.removeItem('tshirt_orders');
+      localStorage.removeItem('tshirt_next_id');
+      orders = [];
+      nextCustomerIdSeed = 1001;
+      if (typeof cancelEdit === 'function') {
+        cancelEdit();
+      }
+      renderAllTables();
+      location.reload();
+    }
+  }
+</script>
+</body>
+</html>

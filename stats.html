@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="si">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+  <title>T-Shirt Order Management System | Statistics & Summary</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: system-ui, 'Segoe UI', 'Helvetica Neue', 'Noto Sans', sans-serif;
+    }
+    body {
+      background: #f0f4f8;
+      padding: 2rem 1.5rem;
+      color: #1e293b;
+    }
+    .container {
+      max-width: 1400px;
+      margin: 0 auto;
+    }
+    /* Header */
+    .header {
+      margin-bottom: 2rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 1.5rem;
+      border-bottom: 1px solid #e2e8f0;
+      padding-bottom: 1.5rem;
+    }
+    .header-text h1 {
+      font-size: 2rem;
+      background: linear-gradient(135deg, #0f172a, #1e3a8a);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      letter-spacing: -0.3px;
+    }
+    .header-text p {
+      color: #334155;
+      margin-top: 0.5rem;
+    }
+    /* Card style */
+    .card {
+      background: white;
+      border-radius: 24px;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.05), 0 2px 4px rgba(0,0,0,0.02);
+      padding: 1.5rem;
+      margin-bottom: 2rem;
+      transition: all 0.2s;
+      border: 1px solid #e2e8f0;
+    }
+    .card-title {
+      font-size: 1.5rem;
+      font-weight: 600;
+      margin-bottom: 1.25rem;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      border-left: 5px solid #3b82f6;
+      padding-left: 1rem;
+      color: #0f172a;
+    }
+    .nav-btn {
+      background: #3b82f6;
+      color: white;
+      border: none;
+      padding: 0.7rem 1.5rem;
+      border-radius: 40px;
+      font-weight: 600;
+      font-size: 0.9rem;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      box-shadow: 0 1px 2px rgba(0,0,0,0.05);
+      transition: 0.2s;
+    }
+    .nav-btn:hover {
+      background: #2563eb;
+      transform: translateY(-1px);
+    }
+    /* Tables */
+    .table-wrapper {
+      overflow-x: auto;
+      border-radius: 20px;
+      margin-top: 1rem;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      background: white;
+      border-radius: 20px;
+    }
+    th, td {
+      text-align: left;
+      padding: 1rem 0.8rem;
+      border-bottom: 1px solid #eef2ff;
+    }
+    th {
+      background-color: #f8fafc;
+      font-weight: 700;
+      color: #1e293b;
+      font-size: 0.85rem;
+    }
+    tr:hover td {
+      background-color: #faf5ff;
+    }
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 20px;
+      margin-bottom: 24px;
+    }
+    .stat-card {
+      background: white;
+      border: 1px solid #e2e8f0;
+      border-radius: 20px;
+      padding: 1.5rem;
+      text-align: center;
+      box-shadow: 0 4px 6px rgba(0,0,0,0.02);
+    }
+    .stat-card .stat-value {
+      font-size: 2.25rem;
+      font-weight: 700;
+      color: #3b82f6;
+      margin-top: 8px;
+    }
+    .stat-card .stat-label {
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: #64748b;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    .info-text {
+      color: #475569;
+      font-size: 0.8rem;
+      margin-top: 0.25rem;
+    }
+    @media (max-width: 780px) {
+      body { padding: 1rem; }
+      .header { flex-direction: column; align-items: flex-start; }
+    }
+  </style>
+</head>
+<body>
+<div class="container">
+  <div class="header">
+    <div class="header-text">
+      <h1>📊 වත්මන් තොරතුරු සහ සංඛ්‍යාන</h1>
+      <p>T-Shirt Size Summary & Production Metrics Overview</p>
+    </div>
+    <div>
+      <a href="index.html" class="nav-btn">&larr; 📋 නව ඇණවුම් පිටුව (Back to Orders)</a>
+      <button class="danger" style="margin-left: 8px; border: none; padding: 0.7rem 1.5rem; border-radius: 40px; font-weight: 600; font-size: 0.9rem; cursor: pointer; color: white; background: #ef4444; transition: 0.2s;" onclick="clearAllData()">🗑️ දත්ත මකන්න (Clear All)</button>
+    </div>
+  </div>
+
+  <!-- Overview Stats Grid -->
+  <div class="stats-grid">
+    <div class="stat-card">
+      <div class="stat-label">📦 මුළු ඇණවුම් (Orders)</div>
+      <div id="statTotalOrders" class="stat-value">0</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">👕 මුළු T-Shirts ගණන</div>
+      <div id="statTotalQty" class="stat-value">0</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">✅ සම්පූර්ණ කළ (Completed)</div>
+      <div id="statCompletedQty" class="stat-value" style="color: #10b981;">0</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">💰 ගෙවුනු (Paid) T-Shirts</div>
+      <div id="statPaidQty" class="stat-value" style="color: #0e7490;">0</div>
+    </div>
+  </div>
+
+  <!-- Size Summary Table -->
+  <div class="card">
+    <div class="card-title">📏 වෙනම ප්‍රමාණ අනුව තොරතුරු (Size-wise Details)</div>
+    <div class="table-wrapper">
+      <table id="sizeSummaryTable">
+        <thead>
+          <tr>
+            <th>Size</th>
+            <th>ප්‍රමාණයෙන් ඇති මුළු ප්‍රමාණය (Total Qty)</th>
+            <th>Processing Qty</th>
+            <th>Completed (Processing Done) Qty</th>
+            <th>Paid (ගෙවුනු) Qty</th>
+          </tr>
+        </thead>
+        <tbody id="sizeSummaryBody">
+          <tr><td colspan="5" style="text-align:center;">ගණනය වෙමින්...</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="info-text">💡 සෑම විටම size එකට අනුව වෙනම සංඛ්‍යාන. T-shirt order එකක් add කල විට auto update වේ. Complete හා Payment වලදී වෙනස් වේ.</div>
+  </div>
+
+  <!-- Workload Card -->
+  <div class="card">
+    <div class="card-title">⏳ ඉතිරිව ඇති වැඩ ප්‍රමාණය (Remaining Workload)</div>
+    <div class="stats-grid" style="margin-top: 16px; margin-bottom: 0;">
+      <div class="stat-card" style="background: #fffbeb;">
+        <div class="stat-label" style="color: #b45309;">⚙️ සැකසෙමින් පවතින (Processing)</div>
+        <div id="statProcessingQty" class="stat-value" style="color: #d97706;">0</div>
+      </div>
+      <div class="stat-card" style="background: #fef2f2;">
+        <div class="stat-label" style="color: #b91c1c;">💵 ගෙවීමට ඉතිරි (Pending Payment)</div>
+        <div id="statPendingPaymentQty" class="stat-value" style="color: #dc2626;">0</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  window.onload = function() {
+    renderStatistics();
+  };
+
+  function renderStatistics() {
+    let orders = [];
+    const storedOrders = localStorage.getItem('tshirt_orders');
+
+    if (storedOrders) {
+      orders = JSON.parse(storedOrders);
+    }
+
+    let totalOrders = orders.length;
+    let totalQty = 0;
+    let completedQty = 0;
+    let processingQty = 0;
+    let paidQty = 0;
+    let pendingPaymentQty = 0;
+
+    const sizeCounts = { 'S': 0, 'M': 0, 'L': 0, 'XL': 0, 'XXL': 0, 'XXXL': 0, '4XL': 0 };
+    const sizeProcessingCounts = { 'S': 0, 'M': 0, 'L': 0, 'XL': 0, 'XXL': 0, 'XXXL': 0, '4XL': 0 };
+    const sizeCompletedCounts = { 'S': 0, 'M': 0, 'L': 0, 'XL': 0, 'XXL': 0, 'XXXL': 0, '4XL': 0 };
+    const sizePaidCounts = { 'S': 0, 'M': 0, 'L': 0, 'XL': 0, 'XXL': 0, 'XXXL': 0, '4XL': 0 };
+
+    orders.forEach(order => {
+      const qty = order.quantity;
+      totalQty += qty;
+
+      if (sizeCounts[order.size] !== undefined) {
+        sizeCounts[order.size] += qty;
+      }
+
+      if (order.shirtStatus === 'completed') {
+        completedQty += qty;
+        if (sizeCompletedCounts[order.size] !== undefined) {
+          sizeCompletedCounts[order.size] += qty;
+        }
+      } else {
+        processingQty += qty;
+        if (sizeProcessingCounts[order.size] !== undefined) {
+          sizeProcessingCounts[order.size] += qty;
+        }
+      }
+
+      if (order.paymentStatus === 'paid') {
+        paidQty += qty;
+        if (sizePaidCounts[order.size] !== undefined) {
+          sizePaidCounts[order.size] += qty;
+        }
+      } else {
+        pendingPaymentQty += qty;
+      }
+    });
+
+    document.getElementById('statTotalOrders').textContent = totalOrders;
+    document.getElementById('statTotalQty').textContent = totalQty;
+    document.getElementById('statCompletedQty').textContent = completedQty;
+    document.getElementById('statPaidQty').textContent = paidQty;
+    document.getElementById('statProcessingQty').textContent = processingQty;
+    document.getElementById('statPendingPaymentQty').textContent = pendingPaymentQty;
+
+    const sizes = ['S', 'M', 'L', 'XL', 'XXL', 'XXXL', '4XL'];
+    const summaryRows = sizes.map(size => {
+      return `
+        <tr>
+          <td><strong>${size}</strong></td>
+          <td>${sizeCounts[size]}</td>
+          <td>${sizeProcessingCounts[size]}</td>
+          <td>${sizeCompletedCounts[size]}</td>
+          <td>${sizePaidCounts[size]}</td>
+        </tr>
+      `;
+    }).join('');
+
+    document.getElementById('sizeSummaryBody').innerHTML = summaryRows;
+  }
+  function clearAllData() {
+    if (confirm('දැනට පවතින සියලුම ඇණවුම් සහ දත්ත පද්ධතියෙන් ඉවත් කිරීමට ඔබට විශ්වාසද?')) {
+      localStorage.removeItem('tshirt_orders');
+      localStorage.removeItem('tshirt_next_id');
+      location.reload();
+    }
+  }
+</script>
+</body>
+</html>
