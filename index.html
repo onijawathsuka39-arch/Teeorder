@@ -4,6 +4,9 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
   <title>T-Shirt Order Management System | Orders</title>
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.29/jspdf.plugin.autotable.min.js"></script>
   <style>
     * {
       margin: 0;
@@ -240,65 +243,87 @@
     </div>
     <div>
       <a href="stats.html" class="nav-btn">📊 සංඛ්‍යාන සහ සාරාංශය (View Stats) &rarr;</a>
+      <button class="primary" style="margin-left: 8px; background: #3b82f6; border: none; color: white;" onclick="exportToPDF()">📄 PDF වාර්තාව (Download PDF)</button>
       <button class="danger" style="margin-left: 8px;" onclick="clearAllData()">🗑️ දත්ත මකන්න (Clear All)</button>
     </div>
   </div>
 
   <!-- Main 2 columns: Form (Left) & Live Info (Right) -->
   <div class="two-columns">
-    <!-- LEFT SIDE: ADD / REGISTER CUSTOMER & ORDER -->
-    <div class="card">
-      <div class="card-title" id="formTitle">📋 නව ඇණවුම / පාරිභෝගිකයා</div>
-      <form id="orderForm" onsubmit="addOrder(event)">
-        <div class="form-grid">
-          <div class="form-group">
-            <label>🆔 Customer ID (Auto)</label>
-            <input type="text" id="autoCustomerId" readonly style="background:#f1f5f9; font-weight:500;">
+    <!-- LEFT COLUMN WRAPPER -->
+    <div style="display: flex; flex-direction: column; gap: 1.5rem;">
+      <!-- LEFT SIDE: ADD / REGISTER CUSTOMER & ORDER -->
+      <div class="card" style="margin-bottom: 0;">
+        <div class="card-title" id="formTitle">📋 නව ඇණවුම / පාරිභෝගිකයා</div>
+        <form id="orderForm" onsubmit="addOrder(event)">
+          <div class="form-grid">
+            <div class="form-group">
+              <label>🆔 Customer ID (Auto)</label>
+              <input type="text" id="autoCustomerId" readonly style="background:#f1f5f9; font-weight:500;">
+            </div>
+            <div class="form-group">
+              <label>👤 නම (Name)</label>
+              <input type="text" id="custName" placeholder="උදා: කමල් සිල්වා" required>
+            </div>
+            <div class="form-group">
+              <label>📞 දුරකථන අංකය</label>
+              <input type="text" id="custPhone" placeholder="0771234567">
+            </div>
+            <div class="form-group">
+              <label>📏 T-Shirt Size</label>
+              <select id="tshirtSize">
+                <option value="S">S - Small</option>
+                <option value="M" selected>M - Medium</option>
+                <option value="L">L - Large</option>
+                <option value="XL">XL - Extra Large</option>
+                <option value="XXL">XXL - Double XL</option>
+                <option value="XXXL">XXXL - 3XL</option>
+                <option value="4XL">4XL</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>🔢 ප්‍රමාණය (Qty)</label>
+              <input type="number" id="orderQty" min="1" value="1" required>
+            </div>
           </div>
-          <div class="form-group">
-            <label>👤 නම (Name)</label>
-            <input type="text" id="custName" placeholder="උදා: කමල් සිල්වා" required>
+          <div style="display: flex; gap: 12px; justify-content: flex-end; margin-top: 8px;">
+            <button type="button" id="cancelEditBtn" class="secondary" style="display:none;" onclick="cancelEdit()">❌ අවලංගු කරන්න</button>
+            <button type="submit" id="submitBtn" class="primary">➕ ඇණවුම එකතු කරන්න</button>
           </div>
-          <div class="form-group">
-            <label>📞 දුරකථන අංකය</label>
-            <input type="text" id="custPhone" placeholder="0771234567">
-          </div>
-          <div class="form-group">
-            <label>📏 T-Shirt Size</label>
-            <select id="tshirtSize">
-              <option value="S">S - Small</option>
-              <option value="M" selected>M - Medium</option>
-              <option value="L">L - Large</option>
-              <option value="XL">XL - Extra Large</option>
-              <option value="XXL">XXL - Double XL</option>
-              <option value="XXXL">XXXL - 3XL</option>
-              <option value="4XL">4XL</option>
-            </select>
-          </div>
-          <div class="form-group">
-            <label>🔢 ප්‍රමාණය (Qty)</label>
-            <input type="number" id="orderQty" min="1" value="1" required>
+          <div class="info-text">✨ ස්වයංක්‍රීයව Customer ID එකක් සාදනු ඇත. පාරිභෝගිකයා ටැබලයට එකතු වේ. එක් එක් ඇණවුම "Processing" තත්වයෙන් ආරම්භ වේ.</div>
+        </form>
+      </div>
+
+      <!-- EXCEL IMPORT CARD -->
+      <div class="card" style="margin-bottom: 0;">
+        <div class="card-title">📥 Excel ගොනුවෙන් ඇණවුම් ඇතුලත් කරන්න</div>
+        <div style="display: flex; flex-direction: column; gap: 12px;">
+          <p style="font-size: 0.85rem; color: #475569; line-height: 1.4;">
+            Excel ගොනුවේ Header පේළිය මෙලෙස තිබිය යුතුය:<br>
+            <strong>Name, Phone, Size, Qty</strong> (නම, දුරකථනය, ප්‍රමාණය, ගණන ලෙසද හැක).
+          </p>
+          <div>
+            <button type="button" class="primary" style="background:#10b981;" onclick="document.getElementById('excelFile').click()">📁 Excel File එක තෝරන්න</button>
+            <input type="file" id="excelFile" accept=".xlsx, .xls, .csv" style="display: none;" onchange="importExcel(event)">
           </div>
         </div>
-        <div style="display: flex; gap: 12px; justify-content: flex-end; margin-top: 8px;">
-          <button type="button" id="cancelEditBtn" class="secondary" style="display:none;" onclick="cancelEdit()">❌ අවලංගු කරන්න</button>
-          <button type="submit" id="submitBtn" class="primary">➕ ඇණවුම එකතු කරන්න</button>
-        </div>
-        <div class="info-text">✨ ස්වයංක්‍රීයව Customer ID එකක් සාදනු ඇත. පාරිභෝගිකයා ටැබලයට එකතු වේ. එක් එක් ඇණවුම "Processing" තත්වයෙන් ආරම්භ වේ.</div>
-      </form>
+      </div>
     </div>
 
-    <!-- RIGHT SIDE: Quick Info/Steps -->
-    <div class="card">
-      <div class="card-title">📊 වත්මන් තොරතුරු පියවර</div>
-      <div class="summary-box" id="statsSummary">සංඛ්‍යාන පූරණය වෙමින්...</div>
-      <div style="margin-top: 10px;">
-        <span class="badge badge-process">⚙️ Processing</span> 
-        <span class="badge badge-complete">✅ Completed (Processing Done)</span>
-        <span class="badge badge-paid">💰 Payment Completed</span>
+    <!-- RIGHT COLUMN WRAPPER -->
+    <div>
+      <!-- RIGHT SIDE: Quick Info/Steps -->
+      <div class="card" style="margin-bottom: 0;">
+        <div class="card-title">📊 වත්මන් තොරතුරු පියවර</div>
+        <div class="summary-box" id="statsSummary">සංඛ්‍යාන පූරණය වෙමින්...</div>
+        <div style="margin-top: 10px;">
+          <span class="badge badge-process">⚙️ Processing</span> 
+          <span class="badge badge-complete">✅ Completed (Processing Done)</span>
+          <span class="badge badge-paid">💰 Payment Completed</span>
+        </div>
+        <hr>
+        <div><strong>💡 ක්‍රියා පටිපාටිය:</strong> ඇණවුම එකතු → තත්වය "Processing" → "Complete Order" බොත්තමෙන් T-shirt processing සම්පූර්ණ කරන්න → ඉන්පසු "Mark Payment" මගින් ගෙවීම සම්පූර්ණ කරන්න.</div>
       </div>
-      <hr>
-      <div><strong>💡 ක්‍රියා පටිපාටිය:</strong> ඇණවුම එකතු → තත්වය "Processing" → "Complete Order" බොත්තමෙන් T-shirt processing සම්පූර්ණ කරන්න → ඉන්පසු "Mark Payment" මගින් ගෙවීම සම්පූර්ණ කරන්න.</div>
     </div>
   </div>
 
@@ -590,6 +615,134 @@
       renderAllTables();
       location.reload();
     }
+  }
+  
+  function importExcel(event) {
+    const file = event.target.files[0];
+    if (!file) return;
+
+    const reader = new FileReader();
+    reader.onload = function(e) {
+      try {
+        const data = new Uint8Array(e.target.result);
+        const workbook = XLSX.read(data, { type: 'array' });
+        const firstSheetName = workbook.SheetNames[0];
+        const worksheet = workbook.Sheets[firstSheetName];
+        
+        const json = XLSX.utils.sheet_to_json(worksheet);
+        if (json.length === 0) {
+          alert('Excel ගොනුවේ කිසිදු දත්තයක් හමු නොවුණි.');
+          return;
+        }
+
+        let importCount = 0;
+        json.forEach(row => {
+          let name = '';
+          let phone = '';
+          let size = 'M';
+          let qty = 1;
+
+          for (let key in row) {
+            const normalizedKey = key.trim().toLowerCase().replace(/[\s\-_]/g, '');
+            const value = row[key];
+
+            if (normalizedKey === 'name' || normalizedKey === 'නම' || normalizedKey === 'customername' || normalizedKey === 'පාරිභෝගිකයා') {
+              name = String(value).trim();
+            } else if (normalizedKey === 'phone' || normalizedKey === 'දුරකථනය' || normalizedKey === 'phonenumber' || normalizedKey === 'දුරකථනඅංකය' || normalizedKey === 'phoneno' || normalizedKey === 'mobile' || normalizedKey === 'tel' || normalizedKey === 'tele' || normalizedKey === 'contact') {
+              phone = String(value).trim();
+              if (phone.length === 9 && (phone.startsWith('7') || phone.startsWith('1') || phone.startsWith('9') || phone.startsWith('3') || phone.startsWith('4') || phone.startsWith('5') || phone.startsWith('6') || phone.startsWith('8'))) {
+                phone = '0' + phone;
+              }
+            } else if (normalizedKey === 'size' || normalizedKey === 'ප්‍රමාණය' || normalizedKey === 'tshirtsize') {
+              size = String(value).trim().toUpperCase();
+              const validSizes = ['S', 'M', 'L', 'XL', 'XXL', 'XXXL', '4XL'];
+              if (!validSizes.includes(size)) {
+                size = 'M';
+              }
+            } else if (normalizedKey === 'qty' || normalizedKey === 'ගණන' || normalizedKey === 'quantity' || normalizedKey === 'ප්‍රමාණය(qty)') {
+              qty = parseInt(value, 10);
+              if (isNaN(qty) || qty < 1) qty = 1;
+            }
+          }
+
+          if (name) {
+            const customerId = 'CUST' + nextCustomerIdSeed;
+            const newOrder = {
+              id: Date.now() + Math.random() * 1000,
+              customerId: customerId,
+              name: name,
+              phone: phone,
+              size: size,
+              quantity: qty,
+              shirtStatus: 'processing',
+              paymentStatus: 'pending'
+            };
+            orders.push(newOrder);
+            nextCustomerIdSeed++;
+            importCount++;
+          }
+        });
+
+        if (importCount > 0) {
+          saveState();
+          renderAllTables();
+          alert('ඇණවුම් ' + importCount + ' ක් සාර්ථකව ඇතුළත් කරන ලදී!');
+        } else {
+          alert('පද්ධතියට ගැලපෙන (නම ඇතුලත්) කිසිදු ඇණවුමක් හමු නොවුණි. කරුණාකර Excel column headers පරීක්ෂා කරන්න.');
+        }
+      } catch (err) {
+        console.error(err);
+        alert('ගොනුව කියවීමේදී දෝෂයක් ඇතිවිය: ' + err.message);
+      }
+      event.target.value = '';
+    };
+    reader.readAsArrayBuffer(file);
+  }
+
+  function exportToPDF() {
+    if (orders.length === 0) {
+      alert('PDF වාර්තාවක් සෑදීමට කිසිදු ඇණවුමක් පද්ධතියේ නොමැත.');
+      return;
+    }
+
+    const { jsPDF } = window.jspdf;
+    const doc = new jsPDF();
+
+    doc.setFontSize(18);
+    doc.text("T-Shirt Order Management System - Report", 14, 20);
+
+    doc.setFontSize(10);
+    const dateStr = new Date().toLocaleString();
+    doc.text(`Generated Date: ${dateStr}`, 14, 28);
+    doc.text(`Total Orders: ${orders.length}`, 14, 34);
+
+    // Matches the exact columns of the HTML table
+    const tableHeaders = [["Customer ID", "Name", "Phone", "Size", "Qty", "T-Shirt Status", "Payment Status"]];
+    const tableData = orders.map(o => [
+      o.customerId,
+      o.name,
+      o.phone || '-',
+      o.size,
+      o.quantity,
+      o.shirtStatus === 'completed' ? 'Completed' : 'Processing',
+      o.paymentStatus === 'paid' ? 'Paid' : 'Pending'
+    ]);
+
+    doc.autoTable({
+      startY: 40,
+      head: tableHeaders,
+      body: tableData,
+      theme: 'grid',
+      headStyles: { fillColor: [30, 41, 59] },
+      styles: { fontSize: 9, cellPadding: 3 },
+      columnStyles: {
+        0: { fontStyle: 'bold' },
+        3: { fontStyle: 'bold' },
+        4: { halign: 'center' }
+      }
+    });
+
+    doc.save(`T-Shirt_Order_Report_${Date.now()}.pdf`);
   }
 </script>
 </body>
