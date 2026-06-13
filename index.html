@@ -666,29 +666,43 @@
           }
 
           if (name) {
-            const customerId = 'CUST' + nextCustomerIdSeed;
-            const newOrder = {
-              id: Date.now() + Math.random() * 1000,
-              customerId: customerId,
-              name: name,
-              phone: phone,
-              size: size,
-              quantity: qty,
-              shirtStatus: 'processing',
-              paymentStatus: 'pending'
-            };
-            orders.push(newOrder);
-            nextCustomerIdSeed++;
-            importCount++;
+            const isDuplicate = orders.some(o => 
+              o.name.toLowerCase() === name.toLowerCase() && 
+              o.phone === phone && 
+              o.size === size && 
+              o.quantity === qty
+            );
+
+            if (!isDuplicate) {
+              const customerId = 'CUST' + nextCustomerIdSeed;
+              const newOrder = {
+                id: Date.now() + Math.random() * 1000,
+                customerId: customerId,
+                name: name,
+                phone: phone,
+                size: size,
+                quantity: qty,
+                shirtStatus: 'processing',
+                paymentStatus: 'pending'
+              };
+              orders.push(newOrder);
+              nextCustomerIdSeed++;
+              importCount++;
+            }
           }
         });
 
         if (importCount > 0) {
           saveState();
           renderAllTables();
-          alert('ඇණවුම් ' + importCount + ' ක් සාර්ථකව ඇතුළත් කරන ලදී!');
+          let msg = 'ඇණවුම් ' + importCount + ' ක් සාර්ථකව ඇතුළත් කරන ලදී!';
+          const skipped = json.length - importCount;
+          if (skipped > 0) {
+            msg += ` (දැනටමත් පද්ධතියේ තිබූ ඇණවුම් ${skipped} ක් මඟහරින ලදී.)`;
+          }
+          alert(msg);
         } else {
-          alert('පද්ධතියට ගැලපෙන (නම ඇතුලත්) කිසිදු ඇණවුමක් හමු නොවුණි. කරුණාකර Excel column headers පරීක්ෂා කරන්න.');
+          alert('අලුත් ඇණවුම් කිසිවක් හමු නොවුණි (සියලුම ඇණවුම් දැනටමත් පද්ධතියේ පවතී හෝ Excel Headers නොගැලපේ).');
         }
       } catch (err) {
         console.error(err);
